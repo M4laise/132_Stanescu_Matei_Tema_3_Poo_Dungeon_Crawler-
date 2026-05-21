@@ -5,6 +5,7 @@
 #include <iostream>
 
 #include "item.h"
+#include "utils.h"
 
 class Player
 {
@@ -13,11 +14,21 @@ private:
     int health;
     int currentBlock;
     int diceLuck;
+    int maxEnergy;
+    int energy;
 
 public:
     std::vector<Item*> inventory;
 
-    Player(int mH) : maxHealth(mH), health(maxHealth), diceLuck(0), currentBlock(0) {}
+    Player(int mH, int mE) : maxHealth(mH), health(maxHealth), diceLuck(0), currentBlock(0), maxEnergy(mE), energy(maxEnergy) {}
+    ~Player()
+    {
+        for (Item*& item : inventory)
+        {
+            delete item;
+            item = nullptr;
+        }
+    }
 
     int getHealth() const
     {
@@ -42,10 +53,44 @@ public:
     {
         for (int i = 0; i < inventory.size(); i++)
         {
-            std::cout << i+1 << ". " << inventory[i]->displayName << "\n";
+            std::string displayInfo = inventory[i]->displayName;
+            if (!inventory[i]->getCanUse())
+            {
+                displayInfo += "  [Used]";
+            }
+
+            std::cout << i+1 << ". " << displayInfo << "\n";
         }
 
-        std::cout << "\n\n";
+        std::cout << "\n";
+    }
+
+    void resetWeaponUse()
+    {
+        for (Item* it : inventory)
+        {
+            it->resetCanUse();
+        }
+    }
+
+    int getEnergy() const
+    {
+        return energy;
+    }
+
+    void resetEnergy()
+    {
+        energy = maxEnergy;
+    }
+
+    void decreaseEnergy(int amount)
+    {
+        energy -= amount;
+    }
+
+    void addItem(Item* item)
+    {
+        inventory.push_back(item);
     }
 
     void setBlock(int block)
@@ -60,7 +105,15 @@ public:
 
     void displayInfo() const
     {
-        std::cout << "Player Health: " << health << "/" << maxHealth << "\n";
+        std::cout << "Player | Health:" << health << "/" << maxHealth;
+
+        if (currentBlock > 0)
+        {
+            std::cout << " Block:" << currentBlock;
+        }
+        std::cout << "\n";
+
+        std::cout << "Energy: " << energy << "/" << maxEnergy << "\n\n";
     }
 
     void increaseDiceLuck(int amount)
@@ -76,6 +129,13 @@ public:
     int getMaxHealth() const
     {
         return maxHealth;
+    }
+
+    int rollDice() const
+    {
+        int diceRoll = utils::randomRange(1,20);
+        diceRoll += diceLuck;
+        return diceRoll;
     }
 };
 

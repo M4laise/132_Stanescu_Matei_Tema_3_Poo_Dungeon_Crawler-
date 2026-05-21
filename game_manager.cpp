@@ -18,7 +18,11 @@ GameManager::~GameManager()
 
 GameManager::GameManager() 
 {
-    player = new Player(playerStartingHealth);
+    player = new Player(playerStartingHealth, playerMaxEnergy);
+    ItemFactory<Weapon> weaponFactory;
+    player->addItem(weaponFactory.woodenItem());
+    ItemFactory<Shield> shieldFactory;
+    player->addItem(shieldFactory.woodenItem());
     currentEncounter = nullptr;
     availableEncounters.assign(3, nullptr);
 
@@ -66,10 +70,33 @@ void GameManager::fillAvailableEncounters()
     }
 }
 
+void GameManager::leaveEncounter()
+{
+    utils::clearConsole();
+
+    for (Encounter*& it : availableEncounters)
+    {
+        if (it == currentEncounter)
+        {
+            it = nullptr;
+            break;
+        }
+    }
+    delete currentEncounter;
+    currentEncounter=nullptr;
+    
+    fillAvailableEncounters();
+}
+
 void GameManager::displayAvailableEncounters()
 {
     for(int i = 0; i < 3; i++)
     {
+        if (availableEncounters[i] == nullptr)
+        {
+            std::cout << "\n";
+            continue;
+        }
         std::cout << i+1 << ". " << availableEncounters[i]->name << "\n";
     }
 }

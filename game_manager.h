@@ -17,6 +17,7 @@ private:
     enum class encounterType { Monster, Chest, Campfire, Boss };
     const int encounterAmount = 10;
     const int playerStartingHealth = 30;
+    const int playerMaxEnergy = 3;
     std::queue<Encounter*> encounterPath;
     
     GameManager();
@@ -39,6 +40,8 @@ public:
     void startEncounter(Encounter* e);
 
     void displayAvailableEncounters();
+
+    void leaveEncounter();
 };
 
 #endif
